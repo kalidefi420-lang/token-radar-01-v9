@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Token Radar v9 — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="strip" id="integrity-strip">Loading integrity strip…</div>
+  <header>
+    <div>
+      <h1>Token Radar <span class="v">v9</span></h1>
+      <p class="sub">Pre-token protocols, ranked by <b>one number</b>: implied value = launch value (fitted size curve)
+      &times; the odds it ever records a token. Snapshot <span id="asof"></span> · refit from this snapshot every run · deterministic · no network.</p>
+    </div>
+    <div class="tickets" id="ticket-switch">
+      <span>Ticket</span>
+      <button data-t="500">$500</button>
+      <button data-t="2000">$2,000</button>
+      <button data-t="5000" class="on">$5,000</button>
+      <button data-t="10000">$10,000</button>
+      <span class="exp">Export</span>
+      <button id="exp-csv">CSV</button>
+      <button id="exp-json">JSON</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-view="board" class="on">Board</button>
+    <button data-view="ledger">Ledger</button>
+    <button data-view="live">Live tokens</button>
+    <button data-view="model">Model</button>
+  </nav>
+
+  <section class="kpis" id="kpis" data-views="board"></section>
+
+  <section class="ladders" id="ladders" data-views="board,model">
+    <div class="ladder"><h3>Value ladder — pricing, LOO / walk-forward mean abs log-error</h3>
+      <table id="ladder-value"><thead><tr><th>Model</th><th>LOO</th><th>WF</th><th></th></tr></thead><tbody></tbody></table>
+      <p class="note" id="ladder-value-note"></p></div>
+    <div class="ladder"><h3>Odds ladder — held-out Brier / AUC (fit 451, test 194)</h3>
+      <table id="ladder-odds"><thead><tr><th>Model</th><th>Brier</th><th>AUC</th><th></th></tr></thead><tbody></tbody></table>
+      <p class="note" id="ladder-odds-note"></p></div>
+    <div class="ladder"><h3>Range honesty</h3><div id="range-box"></div></div>
+  </section>
+  <div class="acct" id="accounting" data-views="board,ledger"></div>
+
+  <section class="hero" id="hero" data-views="board"></section>
+
+  <section class="panel" id="board-panel" data-views="board">
+    <h2>The board — ranked by implied value (one rank, #1 at the top)</h2>
+    <p class="note">Rank <b>is</b> the implied-value order: implied never rises as you go down. Launch value is the
+    fitted curve's value; odds is the blended model (logistic + sibling feature); implied is their product.
+    Range shown is P25–P75; the 80% range is in the detail view.</p>
+    <div class="filters">
+      <input id="f-text" type="search" placeholder="Search name or category…">
+      <select id="f-cat"><option value="">All categories</option></select>
+      <select id="f-chain"><option value="">All chains</option></select>
+      <select id="f-verdict"><option value="">All verdicts</option><option>FARM</option><option>MARGINAL</option><option>SKIP</option></select>
+      <label><input id="f-watch" type="checkbox"> Watchlist only</label>
+    </div>
+    <table id="board">
+      <thead><tr>
+        <th data-k="rk">#</th><th data-k="name">Protocol</th>
+        <th data-k="cat">Category</th><th data-k="tvl">TVL</th><th data-k="g7">7d</th><th data-k="age">Age</th>
+        <th data-k="launch">Launch value</th><th data-k="odds">Odds</th><th data-k="imp">Implied</th>
+        <th>Launch P25–P75</th><th data-k="ver">Verdict</th><th data-k="net">Net</th><th data-k="ph">Net/hr</th>
+      </tr></thead>
+      <tbody id="board-body"></tbody>
+    </table>
+    <p class="note" id="board-count"></p>
+    <div class="never" id="never-ranked"></div>
+  </section>
+
+  <section class="panel" id="live-panel" data-views="live">
+    <h2>Live tokens — the 128 trading protocols the curve is fitted on</h2>
+    <p class="note">Every protocol that already records a token and a market cap, sorted by TVL.
+    The curve is fitted on these points; the multiple is mcap / TVL.</p>
+    <table id="live-table"><thead><tr><th>Protocol</th><th>TVL</th><th>Mcap</th><th>Multiple</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="panel" id="detail" data-views="board"></section>
+
+  <section class="panel" id="planner" data-views="ledger">
+    <h2>Portfolio planner — the farm set that maximises expected net per dollar</h2>
+    <p class="note">Greedy by expected net per dollar at each row's D* ticket. 12-week horizon, 3 hours per farm.</p>
+    <label>Budget $ <input id="pp-budget" type="number" value="5000" min="500" step="100"></label>
+    <label>Hours / week <input id="pp-hours" type="number" value="3" min="1" max="20" step="1"></label>
+    <button id="pp-run">Plan it</button>
+    <div id="pp-out"></div>
+  </section>
+
+  <section class="panel appendix" data-views="model">
+    <h2>Methodology — what the model is, what it is not</h2>
+    <h3>Pricing: curve-only OLS (mcap ≥ $1M pricing and narrow ridge rejected in v9)</h3>
+    <p>log(mcap) = <span id="m-a"></span> + <span id="m-b"></span> · log(TVL), on the
+    <span id="m-n"></span> trading protocols (R² <span id="m-r2"></span>). Slope 0.52 reproduces Oevermann's
+    TVL elasticity (Amsterdam thesis 2022) and is significantly below 1: a pure multiple overvalues
+    large TVL and undervalues small TVL. Fitting only mcap ≥ $1M traders improves walk-forward
+    (1.6987 → 1.5874) but worsens leave-one-out (1.5959 → 1.6576) — it fails the ≥0.05-on-both bar.
+    The narrow ridge does the same (LOO 1.5397 vs 1.4740, WF 1.6351 vs 1.6987). Kitchen-sink ridge
+    and fit-quarantine failed in v8; Huber and multiples in v7. The category multiple is a per-row
+    cross-check only and never enters the launch value.</p>
+    <h3>Launch odds: O3a logistic + sibling feature + 50/50 table blend (adopted in v9)</h3>
+    <p>Logistic on log(age+30), log(TVL), clamped 7d growth, the shrunk category launch rate (m=8,
+    train-only) and the sibling rate: the share of other same-brand protocols (brand = first word of
+    the name) that record a token, shrunk m=4 toward the train base rate; a brand with no other
+    protocol scores the base rate. Blended 50/50 with the shrunk category rate. Label "records a
+    token" = gecko_id or symbol present (the competition's own definition); rate 0.507 on 645 dated
+    protocols. Coefficients <span id="m-beta"></span>. In-sample Brier
+    <span id="m-brier"></span> vs base rate <span id="m-base"></span>. Held-out time-split
+    (fit 451, test 194): Brier <span id="m-brier-h"></span> vs 0.2068 (v8), log-loss
+    <span id="m-ll-h"></span> vs 0.6006, AUC <span id="m-auc-h"></span> vs 0.681. Undated rows use
+    the median listed age (<span id="m-medage"></span> days). gecko_id / symbol FEATURES are excluded: leakage.</p>
+    <h3>Why the windowed label was tested and rejected</h3>
+    <p>A 2-year / 12-month odds label was tested three ways and failed each time: fitting only on
+    protocols old enough for the window is worse held-out (2y cohort Brier 0.2221, AUC 0.636); the
+    12-month cohort fit is vacuous (fit set minimum age 416 days); and on the held-out split the
+    window has not elapsed for any test row (2-year cohort keeps 66 rows, all tokenised). The snapshot
+    has no token date, so "within 2 years" cannot be computed — only approximated by censoring, and
+    the approximation collapses. The lifetime label stays.</p>
+    <h3>The category-rate double-count, tested and kept</h3>
+    <p>The logistic already carries the shrunk category rate and the blend adds 50% of the same
+    rate again. Removing the rate from the logistic and keeping the blend DOES lift Steakhouse
+    Financial (0.180 → 0.356) and Sentora Curator (0.161 → 0.322) — but held-out Brier worsens
+    (0.2068 → 0.2087) and AUC worsens (0.681 → 0.679): the fix helps two showcase rows and hurts
+    the other 192. Dropping the blend instead is exactly the v7 logistic (Brier 0.2614). The
+    double-count stays because the blend is what makes the held-out numbers work.</p>
+    <h3>What passed but was not shipped</h3>
+    <p>The double-shrunk cell-rate logistic passed its own test in v8 (Brier 0.2173, AUC 0.673,
+    Holm 0.0008) but loses head-to-head to the adopted blend on all three metrics. Near-misses, all
+    rejected: fit-set excluding Bridge/CEX/staking (+0.0001 Brier, p = 0.498), quadratic age (+0.0000),
+    growth floored at 0 (−0.0014), 12-month hazard, log(chains), age-missing flag, dropping log(age).</p>
+    <h3>Odds calibration by fifths</h3>
+    <table id="cal-table"><thead><tr><th>Fifth</th><th>n</th><th>Mean predicted</th><th>Observed rate</th></tr></thead><tbody></tbody></table>
+    <h3>Uncertainty ranges — per-category conformal intervals</h3>
+    <p id="range-text"></p>
+    <h3>Farm economics — literature priors, labelled as such</h3>
+    <p>Gross = odds × 0.9 sybil-survival × 0.8 realisation haircut × 7% drop share × launch value ×
+    (ticket / TVL). One haircut only; 7% is the medium bucket (Keyrock). Gas = 4 txs × per-tx cost
+    (Nov 2026: Ethereum $0.078, Arbitrum $0.0045, Base $0.0015, other $0.005); CEX withdrawal $0.50;
+    opportunity cost 5% APR over 12 weeks. Each farm takes 3.0 hours — a stated assumption, no study
+    measures farmer time — so $/hr = net / 3. FARM needs net ≥ $20 and ≥ $5/hr; the bar was never lowered
+    to manufacture a FARM. D* is the smallest ticket in $100 steps from $500 to $10,000 clearing the
+    FARM bar. The $500 ticket is below the $1,000 tier-1 floor (Hop multipliers start at $1,000).</p>
+    <h3>No quarantine in v9</h3>
+    <p>v7 quarantined five giants as curator capital. v8 and v9 rank them with computed verdicts instead.
+    USDD is rank #1; Sentora Curator is #11.</p>
+    <h3>Browser refit</h3>
+    <p id="refit-line">Refitting the curve in your browser…</p>
+    <h3>Data gaps (not faked)</h3>
+    <p>Revenue and fees, 30d/90d growth, VC backing, points programmes, GitHub/docs presence, TVL
+    concentration and user counts are not in the snapshot. No honest proxy for revenue exists.</p>
+  </section>
+  <footer><p>Token Radar v9 · snapshot 2026-11-14 · deterministic program, no network, no clock, no randomness.</p></footer>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

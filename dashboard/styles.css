@@ -1,0 +1,54 @@
+*{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#1d1a16;font:14px/1.45 Georgia,serif}
+.wrap{max-width:1360px;margin:0 auto;padding:10px 18px 40px}
+.strip{background:#1d1a16;color:#f4f1ea;font:12px/1.5 system-ui,sans-serif;padding:5px 10px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.strip b{color:#ffd166}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:8px 0 4px;border-bottom:3px solid #1d1a16}
+h1{font-size:28px;margin:0}.v{color:#8a6d00;font-size:20px}
+.sub{margin:4px 0 0;color:#5b5347;font-size:13px}
+.tickets span{font:12px system-ui,sans-serif;color:#5b5347;margin-right:6px}
+.tickets button,.panel button{font:13px system-ui,sans-serif;padding:5px 10px;border:1px solid #1d1a16;background:#fff;cursor:pointer}
+.tickets button.on{background:#1d1a16;color:#ffd166}
+.tabs{display:flex;gap:6px;margin-top:8px}
+.tabs button{font:13px system-ui,sans-serif;font-weight:700;padding:6px 16px;border:1px solid #1d1a16;background:#fff;cursor:pointer}
+.tabs button.on{background:#1d1a16;color:#ffd166}
+h2{font-size:19px;margin:10px 0 6px}h3{font-size:15px;margin:12px 0 4px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.kpi{background:#fff;border:1px solid #d8d2c4;padding:6px 10px}
+.kpi b{font-size:22px;display:block}.kpi span{font:11px system-ui,sans-serif;color:#5b5347}
+.ladders{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px;margin-top:10px}
+.ladder{background:#fff;border:1px solid #d8d2c4;padding:6px 10px}
+.ladder h3{margin:0 0 4px;font-size:13px}
+.ladder table{width:100%;border-collapse:collapse;font:11px system-ui,sans-serif}
+.ladder td,.ladder th{padding:1px 4px;border-bottom:1px solid #eee9dc;text-align:right}
+.ladder td:first-child,.ladder th:first-child{text-align:left}
+.kept{color:#1a6b2e;font-weight:700}.rej{color:#8a2a1d}.note{font:12px system-ui,sans-serif;color:#5b5347}
+.acct{background:#fff;border:1px solid #d8d2c4;margin-top:10px;padding:8px 10px;font:12px system-ui,sans-serif}
+.acct b{font-size:14px}
+.hero{background:#fff8e1;border:2px solid #8a6d00;margin-top:8px;padding:8px 14px}
+.hero .big{font-size:24px;font-weight:700}.hero p{margin:4px 0}
+.pill{font:11px system-ui,sans-serif;font-weight:700;padding:2px 7px;border-radius:9px;color:#fff}
+.FARM{background:#1a6b2e}.MARGINAL{background:#8a6d00}.SKIP{background:#8a2a1d}
+.panel{background:#fff;border:1px solid #d8d2c4;margin-top:10px;padding:8px 14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0;font:12px system-ui,sans-serif}
+.filters input,.filters select{font:12px system-ui,sans-serif;padding:4px 6px;border:1px solid #b9b2a2}
+table{border-collapse:collapse;width:100%}
+#board{font:12.5px system-ui,sans-serif}
+#board th{cursor:pointer;text-align:right;padding:4px 6px;border-bottom:2px solid #1d1a16;background:#f4f1ea;white-space:nowrap}
+#board td{padding:2px 6px;border-bottom:1px solid #eee9dc;text-align:right;white-space:nowrap}
+#board td.name{text-align:left}#board tr{cursor:pointer}#board tr:hover{background:#fff8e1}
+#live-table td,#live-table th{padding:3px 6px;border-bottom:1px solid #eee9dc;text-align:right;font:12.5px system-ui,sans-serif}
+#live-table td:first-child,#live-table th:first-child{text-align:left}
+.name small{color:#5b5347}
+.never{background:#fdf3f2;border:1px solid #d8a49c;margin-top:10px;padding:8px 10px;font:12px system-ui,sans-serif}
+.never h3{margin:0 0 4px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.steps{font:12.5px system-ui,sans-serif;padding-left:18px}.steps li{margin-bottom:5px}
+.wf{display:flex;align-items:center;gap:6px;font:12px system-ui,sans-serif;margin:2px 0}
+.wf .bar{height:12px;background:#1d1a16}.wf .neg{background:#8a2a1d}
+.meta{font:12px system-ui,sans-serif;color:#5b5347}.appendix p{font-size:13.5px}
+footer{margin-top:16px;border-top:1px solid #d8d2c4;padding-top:8px;font:12px system-ui,sans-serif;color:#5b5347}
+input[type=number]{width:90px;font:13px system-ui,sans-serif;padding:4px}a{color:#1a4d8f}
+body.filtered .strip,body.filtered header,body.filtered .tabs,body.filtered .kpis,body.filtered .ladders,body.filtered .acct,body.filtered .hero,body.filtered footer{display:none}
+body.filtered section.panel:not(#board-panel){display:none}
+body.filtered #board-panel{margin-top:0}
+body.filtered section.panel#detail{display:block}
